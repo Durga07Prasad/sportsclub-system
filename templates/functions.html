@@ -1,0 +1,241 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="margin-bottom: 30px;">
+  <h2 style="color: #1e3c72; font-size: 28px; font-weight: 600; margin-bottom: 10px;">
+    🔧 Database Functions
+  </h2>
+  <p style="color: #666; font-size: 14px;">Execute database functions and manage coaches</p>
+</div>
+
+<!-- Two Column Layout -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 25px; margin-bottom: 30px;">
+  
+  <!-- Left Column: Execute Functions -->
+  <div>
+    <div class="card" style="margin-bottom: 20px;">
+      <h3 style="color: #1e3c72; margin-bottom: 20px;">📊 Execute Functions</h3>
+      
+      <div style="display: flex; flex-direction: column; gap: 12px;">
+        <button onclick="executeFunction('count_players_in_team')" class="btn btn-primary" style="width: 100%; justify-content: center;">
+          🔢 Count Players In Team
+        </button>
+        
+        <button onclick="executeFunction('calculate_player_age')" class="btn btn-primary" style="width: 100%; justify-content: center;">
+          🎂 Calculate Player Age
+        </button>
+        
+        <button onclick="executeFunction('get_team_of_mentor')" class="btn btn-primary" style="width: 100%; justify-content: center;">
+          👨‍🏫 Get Team Of Mentor
+        </button>
+      </div>
+    </div>
+
+    <!-- Results Display -->
+    <div id="function-results" style="display: none;">
+      <div class="card">
+        <h4 style="color: #1e3c72; margin-bottom: 15px;">📋 Results</h4>
+        <div id="results-content"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Right Column: Add Coach -->
+  <div>
+    <div class="card">
+      <h3 style="color: #1e3c72; margin-bottom: 20px;">➕ Add New Coach</h3>
+      
+      <form id="addCoachForm" onsubmit="addCoach(event)" style="display: flex; flex-direction: column; gap: 15px;">
+        
+        <div class="form-group">
+          <label for="coach-name">👤 Coach Name</label>
+          <input type="text" id="coach-name" name="coach_name" required 
+                 placeholder="Enter coach name" class="form-control">
+        </div>
+        
+        <div class="form-group">
+          <label for="coach-phone">📞 Phone Number</label>
+          <input type="tel" id="coach-phone" name="phone" required 
+                 placeholder="Enter phone number" class="form-control">
+        </div>
+        
+        <div class="form-group">
+          <label for="coach-email">📧 Email</label>
+          <input type="email" id="coach-email" name="email" required 
+                 placeholder="Enter email address" class="form-control">
+        </div>
+        
+        <div class="form-group">
+          <label for="coach-experience">📅 Experience (Years)</label>
+          <input type="number" id="coach-experience" name="experience" required 
+                 placeholder="Years of experience" class="form-control" min="0">
+        </div>
+        
+        <div class="form-group">
+          <label for="coach-team">🏆 Assign to Team</label>
+          <select id="coach-team" name="team_id" class="form-control">
+            <option value="">-- Select Team --</option>
+            {% if teams %}
+              {% for team in teams %}
+              <option value="{{ team.team_id }}">{{ team.name }} ({{ team.sport_type }})</option>
+              {% endfor %}
+            {% endif %}
+          </select>
+        </div>
+        
+        <button type="submit" class="btn btn-success" style="width: 100%; justify-content: center;">
+          ✓ Add Coach
+        </button>
+      </form>
+    </div>
+    
+    <!-- Success/Error Message -->
+    <div id="coach-message" style="display: none; margin-top: 15px;"></div>
+  </div>
+</div>
+
+<!-- All Functions Table -->
+<div class="card">
+  <h3 style="color: #1e3c72; margin-bottom: 20px;">📚 All Database Functions</h3>
+  
+  {% if routines %}
+  <div style="overflow-x: auto;">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Function Name</th>
+          <th>Type</th>
+          <th>Created</th>
+          <th>Last Modified</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in routines %}
+        <tr>
+          <td><strong>{{ r.ROUTINE_NAME }}</strong></td>
+          <td><span class="badge" style="background: #667eea;">{{ r.ROUTINE_TYPE }}</span></td>
+          <td>{{ r.CREATED }}</td>
+          <td>{{ r.LAST_ALTERED }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p style="color: #999;">No stored functions or procedures found.</p>
+  {% endif %}
+</div>
+
+<script>
+// Execute Database Function
+function executeFunction(functionName) {
+  const resultsDiv = document.getElementById('function-results');
+  const resultsContent = document.getElementById('results-content');
+  
+  resultsDiv.style.display = 'block';
+  resultsContent.innerHTML = '<p style="color: #666;">⏳ Executing function...</p>';
+  
+  fetch(`/execute_function/${functionName}`)
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        let html = `<h5 style="color: #1e3c72; margin-bottom: 10px;">✅ ${data.function_name || functionName}</h5>`;
+        
+        if (data.results && data.results.length > 0) {
+          html += '<div style="overflow-x: auto;">';
+          html += '<table style="width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden;">';
+          
+          // Header
+          html += '<thead><tr style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">';
+          Object.keys(data.results[0]).forEach(key => {
+            html += `<th style="padding: 12px; text-align: left;">${key.replace(/_/g, ' ').toUpperCase()}</th>`;
+          });
+          html += '</tr></thead><tbody>';
+          
+          // Data
+          data.results.forEach((row, idx) => {
+            html += `<tr style="background: ${idx % 2 === 0 ? '#f8f9fa' : 'white'}; border-bottom: 1px solid #e0e0e0;">`;
+            Object.values(row).forEach(value => {
+              html += `<td style="padding: 12px;">${value !== null ? value : 'N/A'}</td>`;
+            });
+            html += '</tr>';
+          });
+          
+          html += '</tbody></table></div>';
+          html += `<p style="margin-top: 15px; padding: 10px; background: #d4edda; border-radius: 6px; color: #155724;">
+                    ✅ Found ${data.results.length} record(s)
+                   </p>`;
+        } else {
+          html += '<p style="color: #999;">No results returned.</p>';
+        }
+        
+        resultsContent.innerHTML = html;
+      } else {
+        resultsContent.innerHTML = `<p style="color: #dc3545;">❌ Error: ${data.error}</p>`;
+      }
+    })
+    .catch(error => {
+      resultsContent.innerHTML = `<p style="color: #dc3545;">❌ Error: ${error.message}</p>`;
+    });
+}
+
+// Add Coach
+function addCoach(event) {
+  event.preventDefault();
+  
+  const formData = {
+    name: document.getElementById('coach-name').value,
+    phone: document.getElementById('coach-phone').value,
+    email: document.getElementById('coach-email').value,
+    experience: document.getElementById('coach-experience').value,
+    team_id: document.getElementById('coach-team').value || null
+  };
+  
+  const messageDiv = document.getElementById('coach-message');
+  messageDiv.style.display = 'block';
+  messageDiv.innerHTML = '<p style="color: #666; padding: 15px; background: #f8f9fa; border-radius: 8px;">⏳ Adding coach...</p>';
+  
+  fetch('/add_coach', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify(formData)
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      messageDiv.innerHTML = `
+        <div style="padding: 15px; background: #d4edda; border-left: 4px solid #28a745; border-radius: 8px; color: #155724;">
+          <h4 style="margin: 0 0 10px 0;">✅ Coach Added Successfully!</h4>
+          <p style="margin: 0;"><strong>Name:</strong> ${formData.name}</p>
+          <p style="margin: 5px 0 0 0;"><strong>Experience:</strong> ${formData.experience} years</p>
+          ${formData.team_id ? `<p style="margin: 5px 0 0 0;"><strong>Assigned to team</strong></p>` : ''}
+        </div>
+      `;
+      
+      // Reset form
+      document.getElementById('addCoachForm').reset();
+      
+      // Reload page after 2 seconds
+      setTimeout(() => {
+        location.reload();
+      }, 2000);
+    } else {
+      messageDiv.innerHTML = `
+        <div style="padding: 15px; background: #f8d7da; border-left: 4px solid #dc3545; border-radius: 8px; color: #721c24;">
+          ❌ Error: ${data.error}
+        </div>
+      `;
+    }
+  })
+  .catch(error => {
+    messageDiv.innerHTML = `
+      <div style="padding: 15px; background: #f8d7da; border-left: 4px solid #dc3545; border-radius: 8px; color: #721c24;">
+        ❌ Network Error: ${error.message}
+      </div>
+    `;
+  });
+}
+</script>
+
+{% endblock %}

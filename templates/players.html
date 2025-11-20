@@ -1,0 +1,100 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="margin-bottom: 30px;">
+  <div style="display: flex; justify-content: space-between; align-items: center;">
+    <div>
+      <h2 style="color: #1e3c72; font-size: 28px; font-weight: 600; margin-bottom: 10px;">
+        <i class="fas fa-users"></i> Players Management
+      </h2>
+      <p style="color: #666; font-size: 14px;">Create, Read, Update, and Delete player records</p>
+    </div>
+    <a href="{{ url_for('add_player') }}" class="btn btn-primary">
+      <i class="fas fa-user-plus"></i> Add New Player
+    </a>
+  </div>
+</div>
+
+<div class="table-container">
+  <div class="table-header">
+    <h2><i class="fas fa-list"></i> All Players</h2>
+    <div style="color: #666; font-size: 14px;">
+      <i class="fas fa-info-circle"></i> Total: <strong>{{ players|length }}</strong> players
+    </div>
+  </div>
+  
+  {% if players %}
+  <table>
+    <thead>
+      <tr>
+        <th><i class="fas fa-hashtag"></i> ID</th>
+        <th><i class="fas fa-user"></i> Name</th>
+        <th><i class="fas fa-calendar"></i> Date of Birth</th>
+        <th><i class="fas fa-running"></i> Position</th>
+        <th><i class="fas fa-shield-alt"></i> Team</th>
+        <th><i class="fas fa-phone"></i> Phone</th>
+        <th><i class="fas fa-envelope"></i> Email</th>
+        <th style="text-align: center;"><i class="fas fa-cog"></i> Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in players %}
+      <tr>
+        <td><strong>#{{ p.player_id }}</strong></td>
+        <td><strong>{{ p.name }}</strong></td>
+        <td>{{ p.dob }}</td>
+        <td><span style="background: #e3f2fd; padding: 4px 10px; border-radius: 12px; font-size: 12px; color: #1976d2;">{{ p.position }}</span></td>
+        <td>{{ p.team_name }}</td>
+        <td><a href="tel:{{ p.phone }}" style="color: #1e3c72; text-decoration: none;">{{ p.phone }}</a></td>
+        <td><a href="mailto:{{ p.email }}" style="color: #1e3c72; text-decoration: none;">{{ p.email }}</a></td>
+        <td>
+          <div class="action-buttons" style="justify-content: center;">
+            <a href="{{ url_for('edit_player', player_id=p.player_id) }}" class="btn btn-warning btn-small">
+              <i class="fas fa-edit"></i> Edit
+            </a>
+            <form action="{{ url_for('delete_player', player_id=p.player_id) }}" method="POST" style="display: inline;" 
+                  onsubmit="return confirm('⚠️ Are you sure you want to delete {{ p.name }}? This action cannot be undone!');">
+              <button type="submit" class="btn btn-danger btn-small">
+                <i class="fas fa-trash"></i> Delete
+              </button>
+            </form>
+          </div>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div style="text-align: center; padding: 60px; color: #999;">
+    <i class="fas fa-user-slash" style="font-size: 64px; margin-bottom: 20px; opacity: 0.3;"></i>
+    <h3 style="color: #666;">No Players Found</h3>
+    <p>Get started by adding your first player!</p>
+    <a href="{{ url_for('add_player') }}" class="btn btn-primary" style="margin-top: 15px;">
+      <i class="fas fa-user-plus"></i> Add Your First Player
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+<div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; padding: 25px; margin-top: 30px; color: white;">
+  <h3 style="margin-bottom: 10px;"><i class="fas fa-info-circle"></i> Player CRUD Operations</h3>
+  <p style="opacity: 0.9; margin-bottom: 15px;">This interface demonstrates all CRUD operations:</p>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 20px;">
+    <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 8px;">
+      <strong><i class="fas fa-plus-circle"></i> CREATE</strong><br>
+      <small>Add new players to the database</small>
+    </div>
+    <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 8px;">
+      <strong><i class="fas fa-eye"></i> READ</strong><br>
+      <small>View all player information</small>
+    </div>
+    <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 8px;">
+      <strong><i class="fas fa-edit"></i> UPDATE</strong><br>
+      <small>Modify existing player data</small>
+    </div>
+    <div style="background: rgba(255,255,255,0.1); padding: 15px; border-radius: 8px;">
+      <strong><i class="fas fa-trash-alt"></i> DELETE</strong><br>
+      <small>Remove players from records</small>
+    </div>
+  </div>
+</div>
+{% endblock %}

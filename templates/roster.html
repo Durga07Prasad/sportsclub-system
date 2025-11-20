@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8"><title>Team Roster</title>
+  <style>
+    body{font-family:Segoe UI,Arial;background:#0f1f2f;color:#fff;margin:0}
+    .wrap{max-width:1000px;margin:40px auto;background:#13293d;padding:24px;border-radius:12px}
+    table{width:100%;border-collapse:collapse;background:#0e2233}
+    th,td{padding:10px;border-bottom:1px solid #214864}
+    th{background:#153e5c}
+    select,button{padding:8px;border-radius:6px;border:1px solid #214864;background:#0b1b2a;color:#fff}
+    button{background:#1e88e5;border:none;cursor:pointer}
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h2>🧾 Team Roster (Stored Procedure)</h2>
+
+  <form method="POST">
+    <label>Select Team:</label>
+    <select name="team_id" required>
+      {% for t in teams %}
+        <option value="{{ t.team_id }}" {% if selected and selected|int == t.team_id %}selected{% endif %}>{{ t.name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">Load Roster</button>
+  </form>
+
+  <table>
+    <thead><tr>
+      <th>ID</th><th>Player</th><th>Position</th><th>Age</th><th>Phone</th><th>Email</th><th>Team</th>
+    </tr></thead>
+    <tbody>
+      {% for r in rows %}
+        <tr>
+          <td>{{ r.player_id }}</td>
+          <td>{{ r.player_name }}</td>
+          <td>{{ r.position }}</td>
+          <td>{{ r.age }}</td>
+          <td>{{ r.phone }}</td>
+          <td>{{ r.email }}</td>
+          <td>{{ r.team_name }}</td>
+        </tr>
+      {% endfor %}
+      {% if not rows %}<tr><td colspan="7">Select a team to view roster.</td></tr>{% endif %}
+    </tbody>
+  </table>
+</div>
+</body>
+</html>

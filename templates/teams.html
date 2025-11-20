@@ -1,0 +1,37 @@
+{% extends "base.html" %}
+{% block content %}
+<div style="margin-bottom: 30px;">
+  <h2 style="color: #1e3c72; font-size: 28px; font-weight: 600; margin-bottom: 10px;">
+    <i class="fas fa-shield-alt"></i> Teams Overview
+  </h2>
+  <p style="color: #666; font-size: 14px;">Manage all teams and their information</p>
+</div>
+
+<div class="table-container">
+  <div class="table-header">
+    <h2><i class="fas fa-list"></i> All Teams</h2>
+  </div>
+  <table>
+    <thead>
+      <tr>
+        <th><i class="fas fa-hashtag"></i> ID</th>
+        <th><i class="fas fa-shield-alt"></i> Team Name</th>
+        <th><i class="fas fa-basketball-ball"></i> Sport</th>
+        <th><i class="fas fa-calendar"></i> Formation Year</th>
+        <th><i class="fas fa-user-tie"></i> Coach</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in teams %}
+      <tr>
+        <td><strong>#{{ t.team_id }}</strong></td>
+        <td><strong>{{ t.name }}</strong></td>
+        <td><span style="background: #e3f2fd; padding: 4px 10px; border-radius: 12px; font-size: 12px; color: #1976d2;">{{ t.sport_type }}</span></td>
+        <td>{{ t.formation_year }}</td>
+        <td>{{ t.coach_name or 'N/A' }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

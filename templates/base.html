@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🏆 Sports Club & Tournament Management</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Font Awesome Icons -->
+  <style>
+    /* Fallback icons using Unicode symbols if Font Awesome doesn't load */
+    .fa-home::before { content: "🏠 "; }
+    .fa-users::before { content: "👥 "; }
+    .fa-shield-alt::before { content: "🛡️ "; }
+    .fa-medal::before { content: "🏅 "; }
+    .fa-code::before { content: "💻 "; }
+    .fa-cogs::before { content: "⚙️ "; }
+    .fa-bolt::before { content: "⚡ "; }
+    .fa-search::before { content: "🔍 "; }
+    .fa-chart-bar::before { content: "📊 "; }
+    .fa-trophy::before { content: "🏆 "; }
+  </style>
+</head>
+<body>
+  <!-- Sidebar Navigation -->
+  <div class="sidebar">
+    <div class="logo">
+      <i class="fas fa-trophy"></i>
+      <h2>Sports Club</h2>
+    </div>
+    <nav class="nav-menu">
+      <a href="{{ url_for('home') }}" class="nav-item {% if request.endpoint == 'home' %}active{% endif %}">
+        <i class="fas fa-home"></i>
+        <span>Dashboard</span>
+      </a>
+      <div class="nav-section">
+        <div class="nav-section-title">MANAGEMENT</div>
+        <a href="{{ url_for('players') }}" class="nav-item {% if request.endpoint in ['players', 'add_player', 'edit_player'] %}active{% endif %}">
+          <i class="fas fa-users"></i>
+          <span>Players</span>
+        </a>
+        <a href="{{ url_for('teams') }}" class="nav-item {% if request.endpoint == 'teams' %}active{% endif %}">
+          <i class="fas fa-shield-alt"></i>
+          <span>Teams</span>
+        </a>
+        <a href="{{ url_for('tournaments') }}" class="nav-item {% if request.endpoint == 'tournaments' %}active{% endif %}">
+          <i class="fas fa-medal"></i>
+          <span>Tournaments</span>
+        </a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">DATABASE</div>
+        <a href="{{ url_for('functions_page') }}" class="nav-item {% if request.endpoint in ['functions_page', 'functions_demo'] %}active{% endif %}">
+          <i class="fas fa-code"></i>
+          <span>Functions</span>
+        </a>
+        <a href="{{ url_for('procedures_demo') }}" class="nav-item {% if request.endpoint == 'procedures_demo' %}active{% endif %}">
+          <i class="fas fa-cogs"></i>
+          <span>Procedures</span>
+        </a>
+        <a href="{{ url_for('trigger_logs') }}" class="nav-item {% if request.endpoint == 'trigger_logs' %}active{% endif %}">
+          <i class="fas fa-bolt"></i>
+          <span>Triggers Demo</span>
+        </a>
+        <a href="{{ url_for('complex_queries') }}" class="nav-item {% if request.endpoint == 'complex_queries' %}active{% endif %}">
+          <i class="fas fa-search"></i>
+          <span>Complex Queries</span>
+        </a>
+      </div>
+      <div class="nav-section">
+        <div class="nav-section-title">ANALYTICS</div>
+        <a href="{{ url_for('reports') }}" class="nav-item {% if request.endpoint == 'reports' %}active{% endif %}">
+          <i class="fas fa-chart-bar"></i>
+          <span>Reports</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Main Content Area -->
+  <div class="main-content">
+    <div class="topbar">
+      <h1>🏆 Sports Club & Tournament Management System</h1>
+      <div class="user-info">
+        <i class="fas fa-user-circle"></i>
+        <span>Admin</span>
+      </div>
+    </div>
+
+    <div class="content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          {% for category, message in messages %}
+            <div class="alert alert-{{ category }}">
+              <i class="fas fa-{% if category == 'success' %}check-circle{% elif category == 'error' %}exclamation-circle{% else %}info-circle{% endif %}"></i>
+              <span>{{ message }}</span>
+              <button class="alert-close" onclick="this.parentElement.remove()">×</button>
+            </div>
+          {% endfor %}
+        {% endif %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </div>
+
+    <footer>
+      <p>© 2025 Sports Club Management System | Made with ❤️ by Durga</p>
+    </footer>
+  </div>
+</body>
+</html>

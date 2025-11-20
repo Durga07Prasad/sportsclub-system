@@ -1,0 +1,399 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="margin-bottom: 30px;">
+  <h2 style="color: #1e3c72; font-size: 28px; font-weight: 600; margin-bottom: 10px;">
+    ⚙️ Stored Procedures
+  </h2>
+  <p style="color: #666; font-size: 14px;">Execute stored procedures with parameters</p>
+</div>
+
+<!-- Procedures Execution Grid -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 20px; margin-bottom: 30px;">
+  
+  <!-- Get Team Roster -->
+  <div class="card">
+    <h3 style="color: #fa709a; margin-bottom: 15px;">👥 Get Team Roster</h3>
+    <p style="color: #666; font-size: 13px; margin-bottom: 15px;">Select a team to view all players</p>
+    
+    <div class="form-group">
+      <label for="roster-team-select">Select Team</label>
+      <select id="roster-team-select" class="form-control">
+        <option value="">-- Choose a Team --</option>
+      </select>
+    </div>
+    
+    <button onclick="executeRosterProc()" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 10px;">
+      👥 Get Team Roster
+    </button>
+  </div>
+
+  <!-- Get Player Statistics -->
+  <div class="card">
+    <h3 style="color: #667eea; margin-bottom: 15px;">📊 Get Player Statistics</h3>
+    <p style="color: #666; font-size: 13px; margin-bottom: 15px;">Select team, then player for statistics</p>
+    
+    <div class="form-group">
+      <label for="stats-team-select">Step 1: Select Team</label>
+      <select id="stats-team-select" class="form-control" onchange="loadPlayersForStats()">
+        <option value="">-- Choose a Team --</option>
+      </select>
+    </div>
+    
+    <div class="form-group">
+      <label for="stats-player-select">Step 2: Select Player</label>
+      <select id="stats-player-select" class="form-control">
+        <option value="">-- First select a team --</option>
+      </select>
+    </div>
+    
+    <button onclick="executeStatsProc()" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 10px;">
+      📊 Get Player Statistics
+    </button>
+  </div>
+
+  <!-- Transfer Player -->
+  <div class="card">
+    <h3 style="color: #11998e; margin-bottom: 15px;">🔄 Transfer Player</h3>
+    <p style="color: #666; font-size: 13px; margin-bottom: 15px;">Transfer a player to a different team</p>
+    
+    <div class="form-group">
+      <label for="transfer-player-select">Select Player to Transfer</label>
+      <select id="transfer-player-select" class="form-control">
+        <option value="">-- Select Player --</option>
+      </select>
+    </div>
+    
+    <div class="form-group">
+      <label for="transfer-team-select">Transfer To Team</label>
+      <select id="transfer-team-select" class="form-control">
+        <option value="">-- Select Destination Team --</option>
+      </select>
+    </div>
+    
+    <button onclick="executeTransferProc()" class="btn btn-success" style="width: 100%; justify-content: center; margin-top: 10px;">
+      🔄 Execute Transfer
+    </button>
+  </div>
+
+</div>
+
+<!-- Additional Procedures Row -->
+<div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 30px;">
+  
+  <!-- Get Tournament Matches -->
+  <div class="card">
+    <h3 style="color: #f093fb; margin-bottom: 15px;">⚽ Get Tournament Matches</h3>
+    <p style="color: #666; font-size: 13px; margin-bottom: 15px;">View all matches in a tournament</p>
+    
+    <div class="form-group">
+      <label for="tournament-select">Select Tournament</label>
+      <select id="tournament-select" class="form-control">
+        <option value="">-- Choose a Tournament --</option>
+      </select>
+    </div>
+    
+    <button onclick="executeTournamentProc()" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 10px;">
+      ⚽ Get Tournament Matches
+    </button>
+  </div>
+
+  <!-- Team Player Counts -->
+  <div class="card">
+    <h3 style="color: #ff6b6b; margin-bottom: 15px;">📈 Team Player Counts</h3>
+    <p style="color: #666; font-size: 13px; margin-bottom: 15px;">Get player count for all teams</p>
+    
+    <button onclick="executeCountsProc()" class="btn btn-primary" style="width: 100%; justify-content: center; margin-top: 30px;">
+      📈 Get Team Player Counts
+    </button>
+  </div>
+
+</div>
+
+<!-- Results Display Area -->
+<div id="procedure-results" style="display: none;">
+  <div class="card">
+    <h3 style="color: #1e3c72; margin-bottom: 20px;">📋 Procedure Results</h3>
+    <div id="results-content"></div>
+  </div>
+</div>
+
+<script>
+// Load data on page load
+document.addEventListener('DOMContentLoaded', function() {
+  // Load teams for all dropdowns
+  fetch('/get_teams')
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        const rosterSelect = document.getElementById('roster-team-select');
+        const statsSelect = document.getElementById('stats-team-select');
+        const transferSelect = document.getElementById('transfer-team-select');
+        
+        data.teams.forEach(team => {
+          // Roster dropdown
+          const option1 = document.createElement('option');
+          option1.value = team.team_id;
+          option1.textContent = `${team.name} (${team.sport_type})`;
+          rosterSelect.appendChild(option1);
+          
+          // Stats dropdown
+          const option2 = document.createElement('option');
+          option2.value = team.team_id;
+          option2.textContent = `${team.name} (${team.sport_type})`;
+          statsSelect.appendChild(option2);
+          
+          // Transfer destination dropdown
+          const option3 = document.createElement('option');
+          option3.value = team.team_id;
+          option3.textContent = `${team.name} (${team.sport_type})`;
+          transferSelect.appendChild(option3);
+        });
+      }
+    });
+  
+  // Load all players for transfer
+  fetch('/get_all_players')
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        const playerSelect = document.getElementById('transfer-player-select');
+        data.players.forEach(player => {
+          const option = document.createElement('option');
+          option.value = player.player_id;
+          option.textContent = `${player.name} (${player.position}) - ${player.team_name}`;
+          playerSelect.appendChild(option);
+        });
+      }
+    });
+  
+  // Load tournaments
+  fetch('/get_tournaments')
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        const tournamentSelect = document.getElementById('tournament-select');
+        data.tournaments.forEach(tournament => {
+          const option = document.createElement('option');
+          option.value = tournament.tournament_id;
+          option.textContent = `${tournament.name} (${tournament.start_date})`;
+          tournamentSelect.appendChild(option);
+        });
+      }
+    });
+});
+
+// Load players when team is selected for stats
+function loadPlayersForStats() {
+  const teamId = document.getElementById('stats-team-select').value;
+  const playerSelect = document.getElementById('stats-player-select');
+  
+  playerSelect.innerHTML = '<option value="">-- Loading... --</option>';
+  
+  if (!teamId) {
+    playerSelect.innerHTML = '<option value="">-- First select a team --</option>';
+    return;
+  }
+  
+  fetch(`/get_players_by_team/${teamId}`)
+    .then(response => response.json())
+    .then(data => {
+      playerSelect.innerHTML = '<option value="">-- Select a Player --</option>';
+      if (data.success && data.players.length > 0) {
+        data.players.forEach(player => {
+          const option = document.createElement('option');
+          option.value = player.player_id;
+          option.textContent = `${player.name} (${player.position})`;
+          playerSelect.appendChild(option);
+        });
+      } else {
+        playerSelect.innerHTML = '<option value="">-- No players in this team --</option>';
+      }
+    });
+}
+
+// Execute Team Roster Procedure
+function executeRosterProc() {
+  const teamId = document.getElementById('roster-team-select').value;
+  
+  if (!teamId) {
+    alert('⚠️ Please select a team first!');
+    return;
+  }
+  
+  showResults('⏳ Executing GetTeamRoster procedure...');
+  
+  fetch(`/execute_procedure/team_roster?team_id=${teamId}`)
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        displayResults(data, 'Team Roster');
+      } else {
+        showResults(`<p style="color: #dc3545;">❌ Error: ${data.error}</p>`);
+      }
+    })
+    .catch(error => {
+      showResults(`<p style="color: #dc3545;">❌ Error: ${error.message}</p>`);
+    });
+}
+
+// Execute Player Statistics Procedure
+function executeStatsProc() {
+  const playerId = document.getElementById('stats-player-select').value;
+  
+  if (!playerId) {
+    alert('⚠️ Please select a player first!');
+    return;
+  }
+  
+  showResults('⏳ Executing GetPlayerStatistics procedure...');
+  
+  fetch(`/execute_procedure/player_statistics?player_id=${playerId}`)
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        displayResults(data, 'Player Statistics');
+      } else {
+        showResults(`<p style="color: #dc3545;">❌ Error: ${data.error}</p>`);
+      }
+    })
+    .catch(error => {
+      showResults(`<p style="color: #dc3545;">❌ Error: ${error.message}</p>`);
+    });
+}
+
+// Execute Transfer Player Procedure
+function executeTransferProc() {
+  const playerId = document.getElementById('transfer-player-select').value;
+  const newTeamId = document.getElementById('transfer-team-select').value;
+  
+  if (!playerId || !newTeamId) {
+    alert('⚠️ Please select both a player and a destination team!');
+    return;
+  }
+  
+  showResults('⏳ Transferring player...');
+  
+  fetch('/transfer_player', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      player_id: playerId,
+      new_team_id: newTeamId
+    })
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      let html = '<div style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); padding: 20px; border-radius: 10px; color: white;">';
+      html += '<h4 style="margin: 0 0 15px 0;">✅ Player Transfer Successful!</h4>';
+      html += '<div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 8px;">';
+      html += `<p style="margin: 8px 0;"><strong>Player:</strong> ${data.player_name}</p>`;
+      html += `<p style="margin: 8px 0;"><strong>From:</strong> ${data.old_team}</p>`;
+      html += `<p style="margin: 8px 0;"><strong>To:</strong> ${data.new_team}</p>`;
+      html += '</div></div>';
+      showResults(html);
+      
+      // Reload page after 2 seconds
+      setTimeout(() => location.reload(), 2000);
+    } else {
+      showResults(`<p style="color: #dc3545;">❌ Error: ${data.error}</p>`);
+    }
+  })
+  .catch(error => {
+    showResults(`<p style="color: #dc3545;">❌ Error: ${error.message}</p>`);
+  });
+}
+
+// Execute Tournament Matches Procedure
+function executeTournamentProc() {
+  const tournamentId = document.getElementById('tournament-select').value;
+  
+  if (!tournamentId) {
+    alert('⚠️ Please select a tournament first!');
+    return;
+  }
+  
+  showResults('⏳ Executing GetTournamentMatches procedure...');
+  
+  fetch(`/execute_procedure/tournament_matches?tournament_id=${tournamentId}`)
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        displayResults(data, 'Tournament Matches');
+      } else {
+        showResults(`<p style="color: #dc3545;">❌ Error: ${data.error}</p>`);
+      }
+    })
+    .catch(error => {
+      showResults(`<p style="color: #dc3545;">❌ Error: ${error.message}</p>`);
+    });
+}
+
+// Execute Team Player Counts Procedure
+function executeCountsProc() {
+  showResults('⏳ Executing get_team_player_counts procedure...');
+  
+  fetch('/execute_procedure/team_player_counts')
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        displayResults(data, 'Team Player Counts');
+      } else {
+        showResults(`<p style="color: #dc3545;">❌ Error: ${data.error}</p>`);
+      }
+    })
+    .catch(error => {
+      showResults(`<p style="color: #dc3545;">❌ Error: ${error.message}</p>`);
+    });
+}
+
+// Helper function to show results area
+function showResults(html) {
+  const resultsDiv = document.getElementById('procedure-results');
+  const resultsContent = document.getElementById('results-content');
+  
+  resultsDiv.style.display = 'block';
+  resultsContent.innerHTML = html;
+  
+  // Scroll to results
+  resultsDiv.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+// Helper function to display formatted results
+function displayResults(data, title) {
+  if (data.results && data.results.length > 0) {
+    let html = `<h5 style="color: #1e3c72; margin-bottom: 10px;">✅ ${title}</h5>`;
+    html += `<p style="color: #666; margin-bottom: 15px; font-size: 14px;">${data.description || ''}</p>`;
+    html += '<div style="overflow-x: auto;">';
+    html += '<table class="data-table">';
+    
+    // Header
+    html += '<thead><tr>';
+    Object.keys(data.results[0]).forEach(key => {
+      html += `<th>${key.replace(/_/g, ' ').toUpperCase()}</th>`;
+    });
+    html += '</tr></thead><tbody>';
+    
+    // Data
+    data.results.forEach((row, idx) => {
+      html += `<tr style="background: ${idx % 2 === 0 ? '#f8f9fa' : 'white'};">`;
+      Object.values(row).forEach(value => {
+        html += `<td>${value !== null ? value : 'N/A'}</td>`;
+      });
+      html += '</tr>';
+    });
+    
+    html += '</tbody></table></div>';
+    html += `<p style="margin-top: 15px; padding: 10px; background: #d4edda; border-radius: 6px; color: #155724;">
+              ✅ Found ${data.results.length} record(s)
+             </p>`;
+    showResults(html);
+  } else {
+    showResults('<p style="color: #999;">No results returned.</p>');
+  }
+}
+</script>
+
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="margin-bottom: 20px;">
+  <h2 style="color: #1e3c72;">🔍 Complex Queries</h2>
+  <p style="color: #666;">Run nested, join, and aggregate queries interactively.</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; margin-bottom: 24px;">
+  <div class="card">
+    <h3 style="color: #ff6b6b;">🔁 Nested Query</h3>
+    <p style="color: #666; font-size: 13px;">Find team(s) with the maximum number of players.</p>
+    <button class="btn btn-primary" style="width:100%" onclick="runQuery('nested_query')">Run Nested Query</button>
+  </div>
+
+  <div class="card">
+    <h3 style="color: #f093fb;">📊 Aggregate Query</h3>
+    <p style="color: #666; font-size: 13px;">Sponsorship stats per tournament.</p>
+    <button class="btn btn-primary" style="width:100%" onclick="runQuery('aggregate_query')">Run Aggregate Query</button>
+  </div>
+
+  <div class="card">
+    <h3 style="color: #667eea;">🔗 Join Query</h3>
+    <p style="color: #666; font-size: 13px;">Players with their team and coach info.</p>
+    <button class="btn btn-primary" style="width:100%" onclick="runQuery('join_query')">Run Join Query</button>
+  </div>
+</div>
+
+<div id="query-results" style="display:none;">
+  <div class="card">
+    <h3 style="color: #1e3c72;">📋 Query Results</h3>
+    <div id="results-content"></div>
+  </div>
+</div>
+
+<script>
+function runQuery(name) {
+  const resultsDiv = document.getElementById('query-results');
+  const resultsContent = document.getElementById('results-content');
+  resultsDiv.style.display = 'block';
+  resultsContent.innerHTML = '<p style="color:#666;">⏳ Running query...</p>';
+
+  fetch(`/execute_query/${name}`)
+    .then(r => r.json())
+    .then(data => {
+      if (!data.success) {
+        resultsContent.innerHTML = `<p style="color: #dc3545;">❌ Error: ${data.error}</p>`;
+        return;
+      }
+
+      if (!data.results || data.results.length === 0) {
+        resultsContent.innerHTML = '<p style="color:#999;">No results returned.</p>';
+        return;
+      }
+
+      // Build table
+      let html = `<h4 style="color:#1e3c72;">${data.description || name}</h4>`;
+      html += '<div style="overflow-x:auto;">';
+      html += '<table class="data-table"><thead><tr>';
+      Object.keys(data.results[0]).forEach(k => {
+        html += `<th>${k.replace(/_/g,' ').toUpperCase()}</th>`;
+      });
+      html += '</tr></thead><tbody>';
+
+      data.results.forEach((row, idx) => {
+        html += `<tr style="background: ${idx % 2 === 0 ? '#f8f9fa' : 'white'};">`;
+        Object.values(row).forEach(v => {
+          html += `<td>${v !== null ? v : 'N/A'}</td>`;
+        });
+        html += '</tr>';
+      });
+
+      html += '</tbody></table></div>';
+      html += `<p style="margin-top:10px; color:#155724; background:#d4edda; padding:10px; border-radius:6px;">✅ Found ${data.results.length} record(s)</p>`;
+
+      resultsContent.innerHTML = html;
+    })
+    .catch(err => {
+      resultsContent.innerHTML = `<p style="color: #dc3545;">❌ ${err.message}</p>`;
+    });
+}
+</script>
+
+{% endblock %}

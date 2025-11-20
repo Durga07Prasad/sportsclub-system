@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="margin-bottom: 30px;">
+  <h2 style="color: #1e3c72; font-size: 28px; font-weight: 600; margin-bottom: 10px;">
+    <i class="fas fa-tachometer-alt"></i> Dashboard Overview
+  </h2>
+  <p style="color: #666; font-size: 14px;">Welcome to the Sports Club Management System</p>
+</div>
+
+<div class="cards">
+  <div class="card" style="border-left-color: #28a745;">
+    <h3>Total Players</h3>
+    <div class="number">
+      <i class="fas fa-users"></i>
+      {{ stats.players }}
+    </div>
+  </div>
+  <div class="card" style="border-left-color: #007bff;">
+    <h3>Total Teams</h3>
+    <div class="number">
+      <i class="fas fa-shield-alt"></i>
+      {{ stats.teams }}
+    </div>
+  </div>
+  <div class="card" style="border-left-color: #ffc107;">
+    <h3>Tournaments</h3>
+    <div class="number">
+      <i class="fas fa-trophy"></i>
+      {{ stats.tournaments }}
+    </div>
+  </div>
+  <div class="card" style="border-left-color: #dc3545;">
+    <h3>Active Matches</h3>
+    <div class="number">
+      <i class="fas fa-futbol"></i>
+      {{ stats.matches }}
+    </div>
+  </div>
+</div>
+
+<div class="table-container">
+  <div class="table-header">
+    <h2><i class="fas fa-chart-bar"></i> Team-wise Player Distribution</h2>
+  </div>
+  
+  {% if team_stats %}
+  <table>
+    <thead>
+      <tr>
+        <th><i class="fas fa-hashtag"></i> Team ID</th>
+        <th><i class="fas fa-shield-alt"></i> Team Name</th>
+        <th><i class="fas fa-basketball-ball"></i> Sport Type</th>
+        <th><i class="fas fa-users"></i> Player Count</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in team_stats %}
+      <tr>
+        <td><strong>#{{ row.team_id }}</strong></td>
+        <td>{{ row.team_name }}</td>
+        <td><span style="background: #e3f2fd; padding: 4px 12px; border-radius: 20px; font-size: 12px; color: #1976d2;">{{ row.sport_type }}</span></td>
+        <td><strong style="color: #28a745;">{{ row.player_count }}</strong></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div style="text-align: center; padding: 40px; color: #999;">
+    <i class="fas fa-inbox" style="font-size: 48px; margin-bottom: 15px;"></i>
+    <p>No team data available.</p>
+  </div>
+  {% endif %}
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-top: 30px;">
+  <div class="card" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; border: none;">
+    <h3 style="color: rgba(255,255,255,0.9);">Quick Actions</h3>
+    <div style="margin-top: 15px;">
+      <a href="{{ url_for('add_player') }}" class="btn btn-success" style="width: 100%; margin-bottom: 10px; justify-content: center;">
+        <i class="fas fa-user-plus"></i> Add New Player
+      </a>
+    </div>
+  </div>
+  
+  <div class="card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); color: white; border: none;">
+    <h3 style="color: rgba(255,255,255,0.9);">Database Features</h3>
+    <div style="margin-top: 15px;">
+      <a href="{{ url_for('trigger_logs') }}" class="btn" style="background: rgba(255,255,255,0.2); color: white; width: 100%; justify-content: center;">
+        <i class="fas fa-bolt"></i> View Triggers
+      </a>
+    </div>
+  </div>
+</div>
+{% endblock %}

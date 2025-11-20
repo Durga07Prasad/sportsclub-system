@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>💰 Sponsorship Reports</h2>
+<table>
+  <tr>
+    <th>Sponsor Name</th>
+    <th>Total Sponsorships</th>
+    <th>Total Amount</th>
+  </tr>
+  {% for s in sponsors %}
+  <tr>
+    <td>{{ s.sponsor_name }}</td>
+    <td>{{ s.total_sponsorships }}</td>
+    <td>₹ {{ "%.2f"|format(s.total_amount) }}</td>
+  </tr>
+  {% endfor %}
+</table>
+{% endblock %}

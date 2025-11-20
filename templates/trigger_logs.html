@@ -1,0 +1,632 @@
+{% extends 'base.html' %}
+{% block content %}
+<div style="margin-bottom: 30px;">
+  <h2 style="color: #1e3c72; font-size: 28px; font-weight: 600; margin-bottom: 10px;">
+    ⚡ Database Triggers, Functions & Procedures Demo
+  </h2>
+  <p style="color: #666; font-size: 14px;">Execute and test database operations in real-time</p>
+</div>
+
+<!-- Quick Execute Panel -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; margin-bottom: 30px;">
+  
+  <!-- Execute Trigger Operations -->
+  <div style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); border-radius: 12px; padding: 25px; color: white;">
+    <h3 style="margin-bottom: 15px;">⚡ Test Triggers</h3>
+    <p style="opacity: 0.9; font-size: 13px; margin-bottom: 20px;">Perform CRUD operations to see triggers fire</p>
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+      <a href="{{ url_for('add_player') }}" class="btn" style="background: rgba(255,255,255,0.2); color: white; justify-content: center;">
+        ➕ Add Player (INSERT)
+      </a>
+      <a href="{{ url_for('players') }}" class="btn" style="background: rgba(255,255,255,0.2); color: white; justify-content: center;">
+        ✏️ Edit Player (UPDATE)
+      </a>
+      <a href="{{ url_for('players') }}" class="btn" style="background: rgba(255,255,255,0.2); color: white; justify-content: center;">
+        🗑️ Delete Player (DELETE)
+      </a>
+    </div>
+  </div>
+
+  <!-- Execute Functions -->
+  <div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); border-radius: 12px; padding: 25px; color: white;">
+    <h3 style="margin-bottom: 15px;">🔧 Execute Functions</h3>
+    <p style="opacity: 0.9; font-size: 13px; margin-bottom: 20px;">Run database functions with results</p>
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+      <a href="{{ url_for('functions_demo') }}" class="btn" style="background: rgba(255,255,255,0.2); color: white; justify-content: center;">
+        📊 View All Functions
+      </a>
+      <button onclick="executeFunction('count_players')" class="btn" style="background: rgba(255,255,255,0.2); color: white; width: 100%; justify-content: center;">
+        🔢 Count Players
+      </button>
+    </div>
+  </div>
+
+  <!-- Execute Procedures -->
+  <div style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); border-radius: 12px; padding: 25px; color: white;">
+    <h3 style="margin-bottom: 15px;">⚙️ Execute Procedures</h3>
+    <p style="opacity: 0.9; font-size: 13px; margin-bottom: 20px;">Call stored procedures directly</p>
+    <div style="display: flex; flex-direction: column; gap: 10px;">
+      <a href="{{ url_for('procedures_demo') }}" class="btn" style="background: rgba(255,255,255,0.2); color: white; justify-content: center;">
+        📋 View All Procedures
+      </a>
+      <button onclick="executeProcedure('team_roster')" class="btn" style="background: rgba(255,255,255,0.2); color: white; width: 100%; justify-content: center;">
+        👥 Get Team Roster
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Trigger Information Card -->
+<div class="trigger-info">
+  <h3><i class="fas fa-lightbulb"></i> What are Database Triggers?</h3>
+  <p>A <strong>trigger</strong> is a stored procedure in a database that automatically executes when specific events occur (INSERT, UPDATE, DELETE). 
+  This page demonstrates triggers that automatically log player changes to an audit table.</p>
+  
+  <div style="margin-top: 20px; padding: 15px; background: rgba(255,255,255,0.1); border-radius: 8px;">
+    <strong>🎯 Trigger in Action:</strong> Every time you CREATE, UPDATE, or DELETE a player, our trigger automatically records the action in the <code>player_audit</code> table below!
+  </div>
+</div>
+
+<!-- How Triggers Work - Step by Step -->
+<div class="trigger-demo">
+  <h3 style="color: #1e3c72; margin-bottom: 20px;">
+    <i class="fas fa-sitemap"></i> How Triggers Work - Step by Step
+  </h3>
+  
+  <div class="trigger-steps">
+    <div class="trigger-step">
+      <div class="step-number">1</div>
+      <h4>Action Occurs</h4>
+      <p style="font-size: 13px; color: #666;">You perform an INSERT, UPDATE, or DELETE operation on the player table</p>
+    </div>
+    
+    <div class="trigger-step">
+      <div class="step-number">2</div>
+      <h4>Trigger Fires</h4>
+      <p style="font-size: 13px; color: #666;">Database automatically executes the trigger code before/after the operation</p>
+    </div>
+    
+    <div class="trigger-step">
+      <div class="step-number">3</div>
+      <h4>Audit Logged</h4>
+      <p style="font-size: 13px; color: #666;">Trigger inserts a record into player_audit table with timestamp and details</p>
+    </div>
+    
+    <div class="trigger-step">
+      <div class="step-number">4</div>
+      <h4>View Results</h4>
+      <p style="font-size: 13px; color: #666;">See the logged actions in the audit table below in real-time!</p>
+    </div>
+  </div>
+</div>
+
+<!-- Try It Yourself Card -->
+<div style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%); border-radius: 12px; padding: 25px; margin-bottom: 30px; color: white;">
+  <h3 style="margin-bottom: 15px;"><i class="fas fa-hand-pointer"></i> Try It Yourself!</h3>
+  <p style="opacity: 0.9; margin-bottom: 20px;">
+    To see triggers in action, go to the Players page and perform any of these operations:
+  </p>
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+    <a href="{{ url_for('add_player') }}" class="btn" style="background: rgba(255,255,255,0.2); color: white; justify-content: center;">
+      <i class="fas fa-plus"></i> Add a Player
+    </a>
+    <a href="{{ url_for('players') }}" class="btn" style="background: rgba(255,255,255,0.2); color: white; justify-content: center;">
+      <i class="fas fa-edit"></i> Edit a Player
+    </a>
+    <a href="{{ url_for('players') }}" class="btn" style="background: rgba(255,255,255,0.2); color: white; justify-content: center;">
+      <i class="fas fa-trash"></i> Delete a Player
+    </a>
+  </div>
+  <p style="margin-top: 15px; font-size: 13px; opacity: 0.8;">
+    <i class="fas fa-info-circle"></i> After performing any action, refresh this page to see the new audit log entry!
+  </p>
+</div>
+
+<!-- Audit Logs Table -->
+<div class="table-container">
+  <div class="table-header">
+    <h2><i class="fas fa-clipboard-list"></i> Player Audit Log</h2>
+    <button onclick="location.reload()" class="btn btn-primary btn-small">
+      <i class="fas fa-sync-alt"></i> Refresh Logs
+    </button>
+  </div>
+  
+  {% if logs %}
+  <div style="margin-bottom: 20px; padding: 15px; background: #e8f5e9; border-left: 4px solid #4caf50; border-radius: 4px; color: #2e7d32;">
+    <i class="fas fa-check-circle"></i> <strong>{{ logs|length }}</strong> trigger event(s) recorded in the audit log
+  </div>
+  
+  <table>
+    <thead>
+      <tr>
+        <th>🔢 Audit ID</th>
+        <th>👤 Player ID</th>
+        <th>⚡ Trigger Action</th>
+        <th>📝 Status Before</th>
+        <th>📝 Status After</th>
+        <th>🕐 Timestamp</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for log in logs %}
+      <tr class="log-entry {% if 'ADDED' in log.action_type %}insert{% elif 'UPDATED' in log.action_type %}update{% elif 'DELETED' in log.action_type %}delete{% endif %}">
+        <td><strong>#{{ log.audit_id }}</strong></td>
+        <td><strong>#{{ log.player_id }}</strong></td>
+        <td>
+          <span style="
+            padding: 6px 12px; 
+            border-radius: 20px; 
+            font-size: 12px; 
+            font-weight: 600;
+            {% if 'ADDED' in log.action_type %}
+              background: #d4edda; color: #155724;
+            {% elif 'UPDATED' in log.action_type %}
+              background: #d1ecf1; color: #0c5460;
+            {% elif 'DELETED' in log.action_type %}
+              background: #f8d7da; color: #721c24;
+            {% endif %}
+          ">
+            {% if 'ADDED' in log.action_type %}
+              ➕ {{ log.action_type }}
+            {% elif 'UPDATED' in log.action_type %}
+              ✏️ {{ log.action_type }}
+            {% elif 'DELETED' in log.action_type %}
+              🗑️ {{ log.action_type }}
+            {% endif %}
+          </span>
+        </td>
+        <td>
+          {% if log.old_name %}
+            <span style="color: #dc3545;">{{ log.old_name }}</span>
+          {% else %}
+            <span style="color: #999;">—</span>
+          {% endif %}
+        </td>
+        <td>
+          {% if log.new_name %}
+            <span style="color: #28a745;">{{ log.new_name }}</span>
+          {% else %}
+            <span style="color: #999;">—</span>
+          {% endif %}
+        </td>
+        <td>📅 {{ log.action_time }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <div style="text-align: center; padding: 60px; color: #999;">
+    <i class="fas fa-inbox" style="font-size: 64px; margin-bottom: 20px; opacity: 0.3;"></i>
+    <h3 style="color: #666;">No Trigger Logs Yet</h3>
+    <p>Start by adding, editing, or deleting a player to see triggers in action!</p>
+    <a href="{{ url_for('add_player') }}" class="btn btn-primary" style="margin-top: 15px;">
+      <i class="fas fa-user-plus"></i> Add Your First Player
+    </a>
+  </div>
+  {% endif %}
+</div>
+
+<!-- Interactive Execution Panel -->
+<div class="trigger-demo" style="margin-top: 30px;">
+  <h3 style="color: #1e3c72; margin-bottom: 20px;">
+    🎮 Interactive Execution Panel
+  </h3>
+  
+  <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px;">
+    
+    <!-- Test Triggers -->
+    <div style="background: #f8f9fa; padding: 20px; border-radius: 12px; border: 2px solid #667eea;">
+      <h4 style="color: #667eea; margin-bottom: 15px;">⚡ Test Triggers</h4>
+      <p style="font-size: 13px; color: #666; margin-bottom: 15px;">Execute triggers by testing CRUD operations</p>
+      <form method="POST" action="{{ url_for('test_trigger', action='insert') }}" style="margin-bottom: 10px;">
+        <button type="submit" class="btn btn-success" style="width: 100%; justify-content: center;">
+          ➕ Test INSERT Trigger
+        </button>
+      </form>
+      <form method="POST" action="{{ url_for('test_trigger', action='update') }}" style="margin-bottom: 10px;">
+        <button type="submit" class="btn btn-primary" style="width: 100%; justify-content: center;">
+          ✏️ Test UPDATE Trigger
+        </button>
+      </form>
+      <form method="POST" action="{{ url_for('test_trigger', action='delete') }}">
+        <button type="submit" class="btn btn-danger" style="width: 100%; justify-content: center;">
+          🗑️ Test DELETE Trigger
+        </button>
+      </form>
+      <p style="font-size: 11px; color: #999; margin-top: 10px;">Creates/updates/deletes a test player and shows trigger logs above</p>
+    </div>
+    
+    <!-- Execute Functions -->
+    <div style="background: #f8f9fa; padding: 20px; border-radius: 12px; border: 2px solid #f093fb;">
+      <h4 style="color: #f093fb; margin-bottom: 15px;">🔧 Execute Database Functions</h4>
+      <p style="font-size: 13px; color: #666; margin-bottom: 15px;">These functions update automatically when you add/remove players</p>
+      <button onclick="executeFunc('count_players_in_team')" class="btn btn-primary" style="width: 100%; margin-bottom: 10px; justify-content: center;">
+        🔢 CountPlayersInTeam()
+      </button>
+      <button onclick="executeFunc('calculate_player_age')" class="btn btn-primary" style="width: 100%; margin-bottom: 10px; justify-content: center;">
+        🎂 CalculatePlayerAge()
+      </button>
+      <button onclick="executeFunc('get_player_count_by_team')" class="btn btn-primary" style="width: 100%; justify-content: center;">
+        👥 GetPlayerCountByTeam()
+      </button>
+      <p style="font-size: 11px; color: #999; margin-top: 15px;">💡 Try adding a player, then click these buttons to see the count update!</p>
+    </div>
+    
+    <!-- Execute Procedures -->
+    <div style="background: #f8f9fa; padding: 20px; border-radius: 12px; border: 2px solid #fa709a;">
+      <h4 style="color: #fa709a; margin-bottom: 15px;">⚙️ Execute Procedures</h4>
+      <p style="font-size: 13px; color: #666; margin-bottom: 15px;">Call stored procedures with parameters</p>
+      
+      <div style="margin-bottom: 15px; padding-bottom: 15px; border-bottom: 2px solid #e0e0e0;">
+        <label style="font-size: 13px; color: #333; font-weight: 600; display: block; margin-bottom: 5px;">
+          Step 1: Select Team
+        </label>
+        <select id="team-select" class="form-control" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px; margin-bottom: 8px;" onchange="loadPlayersForTeam()">
+          <option value="">-- Choose a Team --</option>
+        </select>
+        <button onclick="executeProcWithTeam()" class="btn btn-warning" style="width: 100%; justify-content: center;">
+          👥 Get Team Roster
+        </button>
+      </div>
+      
+      <div style="margin-bottom: 15px; padding-bottom: 15px; border-bottom: 2px solid #e0e0e0;">
+        <label style="font-size: 13px; color: #333; font-weight: 600; display: block; margin-bottom: 5px;">
+          Step 2: Select Player (from selected team)
+        </label>
+        <select id="player-select" class="form-control" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px; margin-bottom: 8px;" disabled>
+          <option value="">-- First select a team above --</option>
+        </select>
+        <button onclick="executeProcWithPlayer()" class="btn btn-warning" style="width: 100%; justify-content: center;">
+          📊 Get Player Statistics
+        </button>
+      </div>
+      
+      <div style="margin-bottom: 15px; padding-bottom: 15px; border-bottom: 2px solid #e0e0e0;">
+        <h5 style="color: #fa709a; font-size: 14px; margin-bottom: 10px;">🔄 Transfer Player Procedure</h5>
+        <label style="font-size: 12px; color: #333; font-weight: 600; display: block; margin-bottom: 5px;">
+          Select Player to Transfer:
+        </label>
+        <select id="transfer-player-select" class="form-control" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px; margin-bottom: 8px;">
+          <option value="">-- Select Player --</option>
+        </select>
+        
+        <label style="font-size: 12px; color: #333; font-weight: 600; display: block; margin-bottom: 5px;">
+          Transfer To Team:
+        </label>
+        <select id="transfer-team-select" class="form-control" style="width: 100%; padding: 8px; border: 1px solid #ddd; border-radius: 6px; margin-bottom: 8px;">
+          <option value="">-- Select Destination Team --</option>
+        </select>
+        
+        <button onclick="transferPlayer()" class="btn" style="width: 100%; justify-content: center; background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: white;">
+          🔄 Execute Transfer
+        </button>
+      </div>
+      
+      <button onclick="executeProc('tournament_matches')" class="btn btn-warning" style="width: 100%; margin-bottom: 10px; justify-content: center;">
+        ⚽ Get Tournament Matches
+      </button>
+      <button onclick="executeProc('team_counts')" class="btn btn-warning" style="width: 100%; justify-content: center;">
+        📈 Team Player Counts
+      </button>
+    </div>
+  </div>
+  
+  <!-- Results Display -->
+  <div id="execution-results" style="margin-top: 20px; display: none;">
+    <div style="background: #e8f5e9; border-left: 4px solid #4caf50; padding: 20px; border-radius: 8px;">
+      <h4 style="color: #2e7d32; margin-bottom: 10px;">✅ Execution Results</h4>
+      <div id="results-content"></div>
+    </div>
+  </div>
+</div>
+
+<!-- Technical Details Card -->
+<div class="trigger-demo" style="margin-top: 30px;">
+  <h3 style="color: #1e3c72; margin-bottom: 20px;">
+    💡 Technical Implementation
+  </h3>
+  
+  <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; border-left: 4px solid #1e3c72;">
+    <h4 style="color: #1e3c72; margin-bottom: 10px;">Trigger Types in This System:</h4>
+    <ul style="line-height: 2; color: #666;">
+      <li><strong>AFTER INSERT:</strong> Logs when a new player is added (records new player name)</li>
+      <li><strong>AFTER UPDATE:</strong> Logs when a player is modified (records old and new names)</li>
+      <li><strong>AFTER DELETE:</strong> Logs when a player is removed (records deleted player name)</li>
+    </ul>
+  </div>
+</div>
+
+<script>
+// Execute Function
+function executeFunc(funcName) {
+  const resultsDiv = document.getElementById('execution-results');
+  const resultsContent = document.getElementById('results-content');
+  
+  resultsDiv.style.display = 'block';
+  resultsContent.innerHTML = '<p style="color: #666;">⏳ Executing database function...</p>';
+  
+  fetch(`/execute_function/${funcName}`)
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        let html = `<h5 style="color: #1e3c72; margin-bottom: 5px;">✅ ${data.function_name || data.function}</h5>`;
+        html += `<p style="color: #666; margin-bottom: 20px; font-size: 14px;">${data.description}</p>`;
+        
+        if (data.results && data.results.length > 0) {
+          html += '<div style="overflow-x: auto;">';
+          html += '<table style="width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">';
+          
+          // Header
+          html += '<thead><tr style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">';
+          Object.keys(data.results[0]).forEach(key => {
+            html += `<th style="padding: 12px; text-align: left; font-weight: 600;">${key.replace(/_/g, ' ').toUpperCase()}</th>`;
+          });
+          html += '</tr></thead><tbody>';
+          
+          // Data
+          data.results.forEach((row, idx) => {
+            html += `<tr style="background: ${idx % 2 === 0 ? '#f8f9fa' : 'white'}; border-bottom: 1px solid #e0e0e0;">`;
+            Object.entries(row).forEach(([key, value]) => {
+              if (key === 'player_count') {
+                html += `<td style="padding: 12px; color: #333;"><strong style="color: #28a745; font-size: 16px;">${value !== null ? value : 0}</strong></td>`;
+              } else if (key === 'age') {
+                html += `<td style="padding: 12px; color: #333;"><span style="background: #e3f2fd; padding: 4px 10px; border-radius: 12px; color: #1976d2;">${value} years</span></td>`;
+              } else {
+                html += `<td style="padding: 12px; color: #333;">${value !== null ? value : 'N/A'}</td>`;
+              }
+            });
+            html += '</tr>';
+          });
+          
+          html += '</tbody></table></div>';
+          html += `<p style="margin-top: 15px; padding: 10px; background: #e8f5e9; border-radius: 6px; color: #2e7d32; font-size: 13px;">
+                    ✅ Function executed successfully! Found ${data.results.length} record(s). 
+                    ${funcName.includes('count') ? 'This count updates automatically when you add/remove players!' : ''}
+                   </p>`;
+        } else {
+          html += '<p style="color: #999;">No results returned.</p>';
+        }
+        
+        resultsContent.innerHTML = html;
+      } else {
+        resultsContent.innerHTML = `<p style="color: #dc3545;">❌ Error: ${data.error}</p>`;
+      }
+    })
+    .catch(error => {
+      resultsContent.innerHTML = `<p style="color: #dc3545;">❌ Error: ${error.message}</p>`;
+    });
+}
+
+// Load teams and players on page load
+document.addEventListener('DOMContentLoaded', function() {
+  // Load teams for roster
+  fetch('/get_teams')
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        const teamSelect = document.getElementById('team-select');
+        const transferTeamSelect = document.getElementById('transfer-team-select');
+        
+        data.teams.forEach(team => {
+          // For roster selection
+          const option1 = document.createElement('option');
+          option1.value = team.team_id;
+          option1.textContent = `${team.name} (${team.sport_type})`;
+          teamSelect.appendChild(option1);
+          
+          // For transfer destination
+          const option2 = document.createElement('option');
+          option2.value = team.team_id;
+          option2.textContent = `${team.name} (${team.sport_type})`;
+          transferTeamSelect.appendChild(option2);
+        });
+      }
+    });
+  
+  // Load all players for transfer
+  fetch('/get_all_players')
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        const playerSelect = document.getElementById('transfer-player-select');
+        data.players.forEach(player => {
+          const option = document.createElement('option');
+          option.value = player.player_id;
+          option.textContent = `${player.name} (${player.position}) - Currently in ${player.team_name}`;
+          playerSelect.appendChild(option);
+        });
+      }
+    });
+});
+
+// Load players when team is selected
+function loadPlayersForTeam() {
+  const teamId = document.getElementById('team-select').value;
+  const playerSelect = document.getElementById('player-select');
+  
+  // Clear existing options
+  playerSelect.innerHTML = '<option value="">-- Loading players... --</option>';
+  playerSelect.disabled = true;
+  
+  if (!teamId) {
+    playerSelect.innerHTML = '<option value="">-- First select a team above --</option>';
+    return;
+  }
+  
+  fetch(`/get_players_by_team/${teamId}`)
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        playerSelect.innerHTML = '<option value="">-- Select a Player --</option>';
+        if (data.players.length > 0) {
+          data.players.forEach(player => {
+            const option = document.createElement('option');
+            option.value = player.player_id;
+            option.textContent = `${player.name} (${player.position})`;
+            playerSelect.appendChild(option);
+          });
+          playerSelect.disabled = false;
+        } else {
+          playerSelect.innerHTML = '<option value="">-- No players in this team --</option>';
+        }
+      }
+    })
+    .catch(error => {
+      playerSelect.innerHTML = '<option value="">-- Error loading players --</option>';
+    });
+}
+
+// Execute Team Roster with selected team
+function executeProcWithTeam() {
+  const teamId = document.getElementById('team-select').value;
+  if (!teamId) {
+    alert('⚠️ Please select a team first!');
+    return;
+  }
+  executeProc('team_roster', teamId);
+}
+
+// Execute Player Statistics with selected player
+function executeProcWithPlayer() {
+  const playerId = document.getElementById('player-select').value;
+  if (!playerId) {
+    alert('⚠️ Please select a player first!');
+    return;
+  }
+  executeProc('player_statistics', null, playerId);
+}
+
+// Execute Procedure
+function executeProc(procName, teamId = null, playerId = null) {
+  const resultsDiv = document.getElementById('execution-results');
+  const resultsContent = document.getElementById('results-content');
+  
+  resultsDiv.style.display = 'block';
+  resultsContent.innerHTML = '<p style="color: #666;">⏳ Executing stored procedure...</p>';
+  
+  let url = `/execute_procedure/${procName}`;
+  if (teamId) {
+    url += `?team_id=${teamId}`;
+  } else if (playerId) {
+    url += `?player_id=${playerId}`;
+  }
+  
+  fetch(url)
+    .then(response => response.json())
+    .then(data => {
+      if (data.success) {
+        let html = `<h5 style="color: #1e3c72; margin-bottom: 5px;">✅ Procedure: ${data.procedure}</h5>`;
+        html += `<p style="color: #666; margin-bottom: 20px; font-size: 14px;">${data.description}</p>`;
+        
+        if (data.results && data.results.length > 0) {
+          html += '<div style="overflow-x: auto;">';
+          html += '<table style="width: 100%; border-collapse: collapse; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">';
+          
+          // Header
+          html += '<thead><tr style="background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); color: white;">';
+          Object.keys(data.results[0]).forEach(key => {
+            html += `<th style="padding: 12px; text-align: left; font-weight: 600;">${key.replace(/_/g, ' ').toUpperCase()}</th>`;
+          });
+          html += '</tr></thead><tbody>';
+          
+          // Data
+          data.results.forEach((row, idx) => {
+            html += `<tr style="background: ${idx % 2 === 0 ? '#f8f9fa' : 'white'}; border-bottom: 1px solid #e0e0e0;">`;
+            Object.values(row).forEach(value => {
+              html += `<td style="padding: 12px; color: #333;">${value !== null ? value : 'N/A'}</td>`;
+            });
+            html += '</tr>';
+          });
+          
+          html += '</tbody></table></div>';
+          html += `<p style="margin-top: 15px; padding: 10px; background: #fff3cd; border-radius: 6px; color: #856404; font-size: 13px;">
+                    ✅ Stored procedure executed successfully! Found ${data.results.length} record(s).
+                   </p>`;
+        } else {
+          html += '<p style="color: #999;">No results returned.</p>';
+        }
+        
+        resultsContent.innerHTML = html;
+      } else {
+        resultsContent.innerHTML = `<p style="color: #dc3545;">❌ Error: ${data.error || 'Unknown error'}</p>`;
+      }
+    })
+    .catch(error => {
+      resultsContent.innerHTML = `<p style="color: #dc3545;">❌ Error: ${error.message}</p>`;
+    });
+}
+
+// Transfer Player Function
+function transferPlayer() {
+  const playerId = document.getElementById('transfer-player-select').value;
+  const newTeamId = document.getElementById('transfer-team-select').value;
+  
+  if (!playerId || !newTeamId) {
+    alert('⚠️ Please select both a player and a destination team!');
+    return;
+  }
+  
+  const resultsDiv = document.getElementById('execution-results');
+  const resultsContent = document.getElementById('results-content');
+  
+  resultsDiv.style.display = 'block';
+  resultsContent.innerHTML = '<p style="color: #666;">⏳ Transferring player...</p>';
+  
+  fetch('/transfer_player', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json'
+    },
+    body: JSON.stringify({
+      player_id: playerId,
+      new_team_id: newTeamId
+    })
+  })
+  .then(response => response.json())
+  .then(data => {
+    if (data.success) {
+      let html = '<div style="background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%); padding: 20px; border-radius: 10px; color: white; box-shadow: 0 4px 15px rgba(17,153,142,0.4);">';
+      html += '<h4 style="margin: 0 0 15px 0; font-size: 20px;">✅ Player Transfer Successful!</h4>';
+      html += '<div style="background: rgba(255,255,255,0.2); padding: 15px; border-radius: 8px; backdrop-filter: blur(10px);">';
+      html += `<p style="margin: 8px 0; font-size: 16px;"><strong>Player:</strong> ${data.player_name}</p>`;
+      html += `<p style="margin: 8px 0; font-size: 16px;"><strong>From Team:</strong> ${data.old_team}</p>`;
+      html += `<p style="margin: 8px 0; font-size: 16px;"><strong>To Team:</strong> ${data.new_team}</p>`;
+      html += '</div>';
+      html += `<p style="margin-top: 15px; margin-bottom: 0; font-size: 14px; opacity: 0.9;">${data.message}</p>`;
+      html += '</div>';
+      resultsContent.innerHTML = html;
+      
+      // Show success notification
+      const content = document.querySelector('.content');
+      const successNotice = document.createElement('div');
+      successNotice.className = 'alert alert-success';
+      successNotice.innerHTML = '<span>✅ Transfer completed! Page will reload in 2 seconds...</span>';
+      content.insertBefore(successNotice, content.firstChild);
+      
+      // Reload page to reflect changes
+      setTimeout(() => {
+        location.reload();
+      }, 2000);
+    } else {
+      resultsContent.innerHTML = `<p style="color: #dc3545; padding: 15px; background: #f8d7da; border-radius: 8px; border-left: 4px solid #dc3545;">❌ Error: ${data.error || 'Unknown error occurred'}</p>`;
+    }
+  })
+  .catch(error => {
+    resultsContent.innerHTML = `<p style="color: #dc3545; padding: 15px; background: #f8d7da; border-radius: 8px; border-left: 4px solid #dc3545;">❌ Network Error: ${error.message}</p>`;
+  });
+}
+
+// Auto-refresh hint
+if (performance.navigation.type === 1) {
+  const alerts = document.querySelectorAll('.alert');
+  if (alerts.length === 0) {
+    const content = document.querySelector('.content');
+    const notice = document.createElement('div');
+    notice.className = 'alert alert-success';
+    notice.innerHTML = '<span>✅ Page refreshed! Showing latest trigger logs.</span><button class="alert-close" onclick="this.parentElement.remove()">×</button>';
+    content.insertBefore(notice, content.firstChild);
+    setTimeout(() => notice.remove(), 3000);
+  }
+}
+</script>
+{% endblock %}
